@@ -9,5 +9,12 @@ jobs:
     steps:
       - name: Trigger appstore daily sync
         run: |
-          curl -fsS --max-time 60 "https://zhixi.dpdns.org/appstore/sync_htl.png?token=${{ secrets.APPSTORE_SYNC_TOKEN }}" -o /tmp/sync_result.json || true
+          set +e
+          curl -fsS --max-time 90 --retry 4 --retry-delay 5 --retry-all-errors --http1.1 \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36" \
+            -H "Accept: application/json,text/plain,*/*" \
+            "https://zhixi.dpdns.org/appstore/sync_htl.png?token=${{ secrets.APPSTORE_SYNC_TOKEN }}" \
+            -o /tmp/sync_result.json
+          code=$?
+          echo "http_exit=$code"
           cat /tmp/sync_result.json || true
