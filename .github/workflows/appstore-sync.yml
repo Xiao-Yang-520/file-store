@@ -1,0 +1,13 @@
+name: appstore-auto-sync
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger appstore daily sync
+        run: |
+          curl -fsS --max-time 60 "https://zhixi.dpdns.org/appstore/sync_htl.png?token=${{ secrets.APPSTORE_SYNC_TOKEN }}" -o /tmp/sync_result.json || true
+          cat /tmp/sync_result.json || true
